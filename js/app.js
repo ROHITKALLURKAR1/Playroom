@@ -12,6 +12,32 @@ const NAV_ITEMS = [
   { route: "daily", label: "Daily", icon: "☀️" },
   { route: "parent", label: "Grown-ups", icon: "☼" }
 ];
+const PAGE_META = {
+  home: {
+    title: "Playroom | Free Online Brain Games for Kids",
+    description: "Play free online brain games for kids ages 5–12. Explore memory, puzzles, math, patterns and focus challenges—no sign-up needed."
+  },
+  games: {
+    title: "Free Online Brain Games for Kids | Playroom",
+    description: "Choose from 10 free brain games for kids: memory, patterns, math, logic, visual puzzles, focus and word games."
+  },
+  progress: {
+    title: "Game Progress and Scores | Playroom",
+    description: "Review your recent Playroom game scores, practice activity and progress on this device."
+  },
+  daily: {
+    title: "Daily Pattern Challenge | Playroom",
+    description: "Try a short daily pattern-recognition challenge with colors, shapes and number sequences."
+  },
+  parent: {
+    title: "Playroom Activity Overview | Playroom",
+    description: "View a simple overview of Playroom game activity and skills practiced on this device."
+  },
+  profile: {
+    title: "Player Profile | Playroom",
+    description: "Set a player name, age and avatar for your Playroom games."
+  }
+};
 
 const state = loadState();
 let route = "home";
@@ -47,6 +73,34 @@ function formatDate(dateString) {
 
 function gameById(id) {
   return GAMES.find((game) => game.id === id);
+}
+
+function updatePageMetadata() {
+  let metadata = PAGE_META[route] || PAGE_META.home;
+  if (route === "game" && currentGame) {
+    const game = gameById(currentGame.id);
+    if (game) {
+      metadata = {
+        title: `${game.name} | Free Online Game | Playroom`,
+        description: `Play ${game.name}: ${game.description} Free in your browser, with no sign-up needed.`
+      };
+    }
+  } else if (route === "result" && lastResult) {
+    const game = gameById(lastResult.game);
+    if (game) {
+      metadata = {
+        title: `${game.name} Results | Playroom`,
+        description: `See your ${game.name} score and accuracy, then choose another free Playroom game.`
+      };
+    }
+  }
+
+  document.title = metadata.title;
+  document.querySelector('meta[name="description"]').content = metadata.description;
+  document.querySelector('meta[property="og:title"]').content = metadata.title;
+  document.querySelector('meta[property="og:description"]').content = metadata.description;
+  document.querySelector('meta[name="twitter:title"]').content = metadata.title;
+  document.querySelector('meta[name="twitter:description"]').content = metadata.description;
 }
 
 function resultFor(gameId) {
@@ -390,6 +444,7 @@ function pageMarkup() {
 
 function render() {
   window.clearInterval(timerId);
+  updatePageMetadata();
   const warning = getStorageWarning();
   app.innerHTML = `
     <div class="app-shell">
